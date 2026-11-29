@@ -48,7 +48,9 @@ export function parseGFA(text) {
         rev = `${f[3]}${flip(f[4])}>${f[1]}${flip(f[2])}`;
       if (!seen.has(key) && !seen.has(rev)) {
         seen.add(key);
-        links.push({ from: f[1], fromOrient: f[2], to: f[3], toOrient: f[4] });
+        // the overlap, as an all-match CIGAR such as 1108M ("*" is none)
+        const overlap = parseInt(f[5], 10) || 0;
+        links.push({ from: f[1], fromOrient: f[2], to: f[3], toOrient: f[4], overlap });
       }
     }
     i = j + 1;
@@ -115,6 +117,7 @@ export function parseGFF(text) {
     const k = `${g.Name}|${p.seqid}|${p.start}|${p.end}`;
     if (seenPart.has(k)) continue;
     seenPart.add(k);
+    const tx = feats.get(p.Parent);
     out.push({
       seg: p.seqid,
       start: p.start,
@@ -122,6 +125,11 @@ export function parseGFF(text) {
       strand: p.strand,
       name: g.Name,
       type: p.type,
+      // for the circular map: which copy, which exon, and how its exons join
+      gene: g.ID,
+      exon: +p.exon_number || 0,
+      nExons: +(p.n_exons || tx?.n_exons || 0),
+      junctions: tx?.junctions || p.junctions,
     });
   }
   // Predicted RNA edits and frameshifts, one per site: a gene split across

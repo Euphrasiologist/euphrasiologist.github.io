@@ -3699,6 +3699,329 @@ a.output:hover {
   stroke-linecap: butt;
 }
 
+/* Circular maps (js/orgmap.js): forward-strand genes outside the circle and
+   reverse-strand genes inside, the repeats and GC within, and ribbons and
+   chords across the middle. Sizes are in the map's 600-unit drawing. */
+.og-graph [hidden] {
+  display: none !important;
+}
+
+.og-tools.og-viewtools {
+  top: auto;
+  right: auto;
+  bottom: 8px;
+  left: 8px;
+  align-items: center;
+}
+
+.og-contig {
+  height: 30px;
+  max-width: 190px;
+  padding: 0 8px;
+  font: 600 0.78rem/1 var(--sans);
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+}
+
+/* The map has labels all the way round, so its toolbars get their own
+   strips above and below it rather than sitting on top of it */
+.og-graph.is-map {
+  aspect-ratio: auto;
+  max-height: none;
+  padding: 42px 0;
+}
+
+.og-graph .cm-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 560px;
+  aspect-ratio: 1 / 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.og-graph .cm-svg:active {
+  cursor: grabbing;
+}
+
+.cm-svg .c0 { color: var(--c0); }
+.cm-svg .c1 { color: var(--c1); }
+.cm-svg .c2 { color: var(--c2); }
+.cm-svg .c3 { color: var(--c3); }
+.cm-svg .c4 { color: var(--c4); }
+.cm-svg .c5 { color: var(--c5); }
+.cm-svg .c6 { color: var(--c6); }
+.cm-svg .c7 { color: var(--c7); }
+.cm-svg .c8 { color: var(--c8); }
+
+.cm-g {
+  transition: opacity 0.15s;
+}
+
+.cm-g path {
+  fill: currentColor;
+}
+
+.cm-g path.intron {
+  opacity: 0.6;
+}
+
+.cm-backbone {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 0.8;
+}
+
+.cm-scale circle,
+.cm-band circle {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 0.8;
+}
+
+.cm-scale line {
+  stroke: var(--rule-strong);
+  stroke-width: 0.8;
+}
+
+.cm-scale line.major {
+  stroke: var(--ink-3);
+}
+
+.cm-scale text,
+.cm-band text {
+  font: 8.5px var(--sans);
+  fill: var(--ink-3);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.cm-band path.sc {
+  fill: var(--rule-strong);
+}
+
+.cm-band path.ir {
+  fill: var(--ink-3);
+}
+
+/* Repeats, across which the genome can recombine: arrows in ink, so they
+   stand apart from the coloured genes, named R1, R2... */
+.cm-band path.rep {
+  fill: var(--ink);
+}
+
+.cm-rep,
+.cm-rnames text {
+  transition: opacity 0.15s;
+}
+
+.cm-rnames text {
+  font: 700 9px var(--sans);
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+  stroke: var(--paper-2);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.cm-band text {
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+
+.cm-band text.ir {
+  fill: var(--surface);
+}
+
+.cm-gc path {
+  fill: var(--ink-3);
+  fill-opacity: 0.4;
+}
+
+.cm-gc circle {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 0.6;
+  stroke-dasharray: 2 2;
+}
+
+.cm-rib path {
+  fill: var(--ink-2);
+  fill-opacity: 0.1;
+  stroke: var(--ink-2);
+  stroke-opacity: 0.7;
+  stroke-width: 0.8;
+  transition: opacity 0.15s, fill-opacity 0.15s;
+}
+
+.cm-rdim .cm-rib path:not(.on),
+.cm-rdim .cm-rep:not(.on),
+.cm-rdim .cm-rnames text:not(.on) {
+  opacity: 0.18;
+}
+
+.cm-rdim .cm-rib path.on {
+  fill-opacity: 0.42;
+  stroke-opacity: 1;
+}
+
+.cm-chord {
+  transition: opacity 0.15s;
+}
+
+.cm-chord .line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.cm-chord .hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 9;
+}
+
+.cm-chord .end {
+  fill: currentColor;
+}
+
+.cm-leaders path {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 0.6;
+  stroke-opacity: 0.8;
+}
+
+.cm-labels text {
+  font: italic 500 10.5px var(--sans);
+  fill: var(--ink);
+  dominant-baseline: central;
+}
+
+.cm-centre text {
+  font: 9.5px var(--sans);
+  fill: var(--ink-2);
+  text-anchor: middle;
+  dominant-baseline: central;
+  stroke: var(--paper-2);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+.cm-centre text.sp {
+  font: italic 600 12px var(--sans);
+  fill: var(--ink);
+}
+
+.cm-hits path {
+  fill: transparent;
+}
+
+.cm-sites {
+  pointer-events: none;
+}
+
+.cm-site path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.cm-site.edit path {
+  stroke: var(--paper);
+  stroke-width: 3.6;
+  filter: drop-shadow(0 0 0.7px var(--ink));
+}
+
+.cm-site.fs path {
+  stroke: var(--og-fs);
+  stroke-width: 2;
+  stroke-linecap: butt;
+}
+
+.cm-dim .cm-g:not(.on),
+.cm-dim .cm-labels text:not(.on),
+.cm-dim .cm-leaders path:not(.on),
+.cm-dim .cm-chord:not(.on) {
+  opacity: 0.15;
+}
+
+.cm-dim .cm-labels text.on {
+  font-weight: 700;
+}
+
+.cm-still * {
+  transition: none !important;
+}
+
+.og-mapnote {
+  flex-basis: 100%;
+  color: var(--ink-3);
+  font-size: 0.78rem;
+}
+
+/* Maps drawn off screen for the Download card */
+.og-graph .cm-svg.cm-off {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  width: 600px;
+  height: 600px;
+  max-height: none;
+}
+
+/* The repeats under a map, and what recombination across each would give */
+.og-rwrap {
+  overflow-x: auto;
+}
+
+.og-rtable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.og-rtable th {
+  padding: 5px 8px;
+  font: 600 0.74rem/1.3 var(--sans);
+  text-align: left;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.og-rtable td {
+  padding: 5px 8px;
+  vertical-align: top;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.og-rtable td:nth-child(-n + 3) {
+  white-space: nowrap;
+}
+
+.og-rtable td b {
+  color: var(--ink);
+}
+
+.og-rtable td small {
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+.og-rtable tr.on td {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
 .og {
   --og-fs: #d03b3b;
 }

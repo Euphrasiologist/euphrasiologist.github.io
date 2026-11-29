@@ -6,6 +6,7 @@ import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.17/+esm";
 import { addDownloads } from "./plot-download.js";
 import { parseGFA, parseGFF, draw, CLASSES, classOf } from "./bandage.js";
+import { contigsOf, parseFasta, drawMap, exportMap } from "./orgmap.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
@@ -113,9 +114,15 @@ const state = {
   dir: 1,
   rows: 15,
   colour: { mito: "genes", pltd: "genes" },
+  // the assembly graph, or a circular map of each circular contig
+  view: { mito: "graph", pltd: "graph" },
 };
 let index, all, raw;
 const graphs = {};
+const maps = {}; // per organelle: the circular map and what it was drawn from
+const loads = {}; // per organelle: the graph (or null), once it has loaded
+const mapLoads = {};
+const pins = {}; // per organelle: the gene pinned from the list or the map
 
 // --- overview ---
 
@@ -437,7 +444,8 @@ function open(key, scroll = true) {
 function renderSpecies() {
   const key = state.species,
     sp = index.species[key];
-  Object.keys(graphs).forEach((k) => delete graphs[k]);
+  for (const o of [graphs, maps, loads, mapLoads, pins])
+    Object.keys(o).forEach((k) => delete o[k]);
   const genus = key.split("_")[0];
   const congeners = all
     .filter((d) => d.key !== key && d.key.split("_")[0] === genus)
@@ -460,9 +468,15 @@ function renderSpecies() {
     <div class="og-pair">${Object.keys(ORGS)
       .map((o) => organelleCard(key, o, sp[o]))
       .join("")}</div>`;
-  for (const o of Object.keys(ORGS))
-    if (sp[o]?.files?.includes("gfa")) loadGraph(key, o);
+  for (const o of Object.keys(ORGS)) {
+    loads[o] = sp[o]?.files?.includes("gfa")
+      ? loadGraph(key, o)
+      : Promise.resolve(null);
+    if (state.view[o] === "map" && canMap(sp[o])) setView(o, "map");
+  }
 }
+
+const canMap = (e) => !!e?.files?.includes("gff");
 
 function organelleCard(key, org, e) {
   if (!e)
@@ -479,14 +493,18 @@ function organelleCard(key, org, e) {
     <div class="og-cardhead"><h3>${ORGS[org]}</h3>${badge(e.status)}<span class="og-size">${kb(e.length)}</span></div>
     ${e.reasons ? `<p class="og-reasons">Flagged for ${e.reasons.map(reason).join("; ")}.</p>` : ""}
     <div class="og-graph" id="g-${org}">
-      ${e.files?.includes("gfa") ? `<svg role="img" aria-label="${ORGS[org]} assembly graph"></svg><p class="og-loading">Drawing the assembly graph…</p>` : `<p class="og-loading">No assembly graph for this genome.</p>`}
+      ${e.files?.includes("gfa") ? `<svg class="og-gsvg" role="img" aria-label="${ORGS[org]} assembly graph"></svg><p class="og-loading og-gload">Drawing the assembly graph…</p>` : `<p class="og-loading og-gload">No assembly graph for this genome.</p>`}
+      ${canMap(e) ? `<svg class="cm-svg" role="img" aria-label="${ORGS[org]} circular map" hidden></svg><p class="og-loading og-mload" hidden>Drawing the circular map…</p>` : ""}
       <div class="og-tools">
-        <span class="og-toggle" role="group" aria-label="Colour by"><button type="button" data-mode="genes" aria-pressed="${state.colour[org] === "genes"}">Genes</button><button type="button" data-mode="random" aria-pressed="${state.colour[org] === "random"}">Random</button><button type="button" data-mode="depth" aria-pressed="${state.colour[org] === "depth"}">Depth</button></span>
+        <span class="og-toggle og-colour" role="group" aria-label="Colour by"><button type="button" data-mode="genes" aria-pressed="${state.colour[org] === "genes"}">Genes</button><button type="button" data-mode="random" aria-pressed="${state.colour[org] === "random"}">Random</button><button type="button" data-mode="depth" aria-pressed="${state.colour[org] === "depth"}">Depth</button></span>
+        ${canMap(e) ? `<span class="og-toggle og-save" role="group" aria-label="Save the map" hidden><button type="button" data-save="svg" title="Save the map as SVG">SVG</button><button type="button" data-save="png" title="Save the map as PNG">PNG</button></span>` : ""}
         <button type="button" data-act="in" aria-label="Zoom in">+</button><button type="button" data-act="out" aria-label="Zoom out">−</button><button type="button" data-act="reset" aria-label="Reset view">↺</button>
       </div>
+      ${canMap(e) ? `<div class="og-tools og-viewtools"><span class="og-toggle" role="group" aria-label="View"><button type="button" data-view="graph" aria-pressed="true">Graph</button><button type="button" data-view="map" aria-pressed="false" title="A circular map of each circular contig">Map</button></span><select class="og-contig" aria-label="Contig to map" hidden></select></div>` : ""}
       <div class="og-tip" hidden></div>
     </div>
     <div class="og-legend" id="l-${org}"></div>
+    ${canMap(e) ? `<div class="og-repeats" id="rp-${org}" hidden></div>` : ""}
     <dl class="og-meta">
       ${row("Graph", e.nodes != null ? `${int(e.nodes)} segments, ${int(e.edges)} links` : null)}
       ${row("Resolved into", e.contigs != null ? `${int(e.contigs)} contig${e.contigs === 1 ? "" : "s"}${e.circular ? ", circular" : e.circular === false ? ", not circular" : ""}` : null)}
@@ -497,7 +515,7 @@ function organelleCard(key, org, e) {
     </dl>
     <div class="og-genes" id="genes-${org}"></div>
     <div class="og-gd" id="gd-${org}" hidden></div>
-    ${files ? `<div class="og-files"><h4>Download</h4><div class="og-filegrid">${files}</div><button type="button" class="og-copy" data-org="${org}">Copy curl commands for all files</button></div>` : ""}
+    ${files ? `<div class="og-files"><h4>Download</h4><div class="og-filegrid">${files}${canMap(e) ? `<button type="button" class="og-file og-mapfile" data-mapsvg="${org}" title="Every circular contig, drawn as a map with its genes, repeats and GC, in one SVG"><b>SVG</b><span>Circular map${e.contigs > 1 ? "s" : ""}</span></button>` : ""}</div><button type="button" class="og-copy" data-org="${org}">Copy curl commands for all files</button></div>` : ""}
   </section>`;
 }
 
@@ -558,23 +576,402 @@ async function loadGraph(key, org) {
           .catch(() => ""),
       );
     const [gfa, gff = ""] = await Promise.all(want);
-    if (state.species !== key) return;
+    if (state.species !== key) return null;
     const graph = parseGFA(gfa);
     const annot = gff ? parseGFF(gff) : { parts: [], genes: [] };
     // Let the loading message paint before the layout runs
     await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-    const svg = box.querySelector("svg");
+    if (state.species !== key) return null;
+    const svg = box.querySelector(".og-gsvg");
     const h = draw(svg, graph, annot, { seed: key + org });
-    box.querySelector(".og-loading")?.remove();
+    box.querySelector(".og-gload")?.remove();
     graphs[org] = { h, graph, annot };
-    recolour(org);
+    if (state.view[org] !== "map") recolour(org);
     renderGenes(org, annot);
     wireGraph(org);
+    return graph;
   } catch (err) {
-    box.querySelector(".og-loading").textContent =
-      "The assembly graph could not be loaded just now.";
+    const msg = box.querySelector(".og-gload");
+    if (msg) msg.textContent = "The assembly graph could not be loaded just now.";
+    console.error(err);
+    return null;
+  }
+}
+
+// --- circular map ---
+
+// Show the graph or the circular map in an organelle's box
+function setView(org, view) {
+  const box = $(`g-${org}`);
+  if (!box) return;
+  const map = view === "map";
+  box.classList.toggle("is-map", map);
+  const hide = (sel, h) => box.querySelector(sel)?.toggleAttribute("hidden", h);
+  hide(".og-gsvg", map);
+  hide(".og-gload", map);
+  hide(".cm-svg", !map);
+  hide(".og-mload", !map);
+  hide(".og-colour", map);
+  hide(".og-save", !map || !maps[org]?.h);
+  hide(".og-contig", !map || !(maps[org]?.contigs.length > 1));
+  hide(".og-tip", true);
+  $(`rp-${org}`)?.toggleAttribute("hidden", !map || !maps[org]?.h?.structure.length);
+  box
+    .querySelectorAll("[data-view]")
+    .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+  if (map) {
+    if (maps[org]?.h) mapLegend(org);
+    else $(`l-${org}`).innerHTML = "";
+    if (!mapLoads[org]) mapLoads[org] = loadMap(state.species, org);
+  } else if (graphs[org]) recolour(org);
+  else $(`l-${org}`).innerHTML = "";
+}
+
+async function loadMap(key, org) {
+  const box = $(`g-${org}`);
+  const msg = box.querySelector(".og-mload");
+  const e = index.species[key][org];
+  const get = (kind) =>
+    fetch(rawUrl(filePath(key, org, kind))).then((r) =>
+      r.ok ? r.text() : Promise.reject(r.status),
+    );
+  try {
+    // the sequence gives GC and, with the graph's overlaps, the repeats
+    const [gff, fasta, graph] = await Promise.all([
+      get("gff"),
+      e.files.includes("fasta") ? get("fasta").catch(() => "") : "",
+      loads[org] ?? null,
+    ]);
+    if (state.species !== key) return;
+    const every = contigsOf(gff);
+    const contigs = every.filter((c) => c.circular);
+    if (!contigs.length) {
+      msg.textContent = `No circular contig in this assembly (${plural(every.length, "linear contig")}), so no circular map.`;
+      return;
+    }
+    const records = parseFasta(fasta);
+    // each circular contig's graph segments, where its FASTA is this contig
+    const paths = new Map();
+    for (const c of contigs) {
+      const r = records.get(c.id);
+      if (r?.seq.length === c.len && r.tags.path)
+        paths.set(c.id, new Set(r.tags.path.split(",").map((t) => t.slice(0, -1))));
+    }
+    maps[org] = {
+      annot: parseGFF(gff),
+      records,
+      paths,
+      graph,
+      contigs,
+      linear: every.length - contigs.length,
+      contig: contigs[0].id,
+    };
+    const sel = box.querySelector(".og-contig");
+    sel.innerHTML = contigs
+      .map((c) => `<option value="${esc(c.id)}">${esc(c.id)} · ${kb(c.len)}</option>`)
+      .join("");
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+    if (state.species !== key) return;
+    drawContig(org);
+    msg.remove();
+    wireMap(org);
+    if (state.view[org] === "map") setView(org, "map");
+  } catch (err) {
+    msg.textContent = "The circular map could not be loaded just now.";
     console.error(err);
   }
+}
+
+// What drawMap needs for one contig, including the graph segments it shares
+// with the organelle's other circular contigs
+function mapInfo(org, contig) {
+  const m = maps[org];
+  const shared = new Map(),
+    mine = m.paths.get(contig.id);
+  for (const [other, segs] of m.paths) {
+    if (other === contig.id || !mine) continue;
+    for (const s of mine)
+      if (segs.has(s)) {
+        if (!shared.has(s)) shared.set(s, []);
+        shared.get(s).push({ id: other, len: m.contigs.find((c) => c.id === other).len });
+      }
+  }
+  return {
+    contig,
+    annot: m.annot,
+    record: m.records.get(contig.id),
+    graph: m.graph,
+    shared,
+    org,
+    species: state.species,
+    orgName: ORGS[org],
+  };
+}
+
+function drawContig(org) {
+  const m = maps[org];
+  const contig = m.contigs.find((c) => c.id === m.contig);
+  m.h = drawMap($(`g-${org}`).querySelector(".cm-svg"), mapInfo(org, contig));
+  m.h.highlight(pins[org] ?? null);
+  renderRepeats(org);
+  if (state.view[org] === "map") mapLegend(org);
+}
+
+// What recombination across a repeat would give, in words
+function outcome(rep, regions) {
+  const sc = regions?.sc;
+  const parts = rep.pairs.slice(0, 3).map((p) =>
+    p.direct
+      ? `two circles of ${kb(p.sizes[0])} and ${kb(p.sizes[1])}`
+      : rep.ir && sc
+        ? `the SSC (${kb(sc.ssc.to - sc.ssc.from)}) inverted relative to the LSC (${kb(sc.lsc.to - sc.lsc.from)})`
+        : `an isomer with the ${kb(p.sizes[0])} between the copies inverted`,
+  );
+  if (rep.pairs.length > 3) parts.push(`and ${rep.pairs.length - 3} more pairs`);
+  for (const f of rep.fuse)
+    parts.push(`with ${esc(f.contig)}, one circle of ${kb(f.size)}`);
+  return parts.join("; ");
+}
+
+// The repeats as a table: their copies, orientation and what recombination
+// across each would make
+function renderRepeats(org) {
+  const box = $(`rp-${org}`),
+    h = maps[org]?.h;
+  if (!box) return;
+  const reps = h?.structure || [];
+  box.toggleAttribute("hidden", !reps.length || state.view[org] !== "map");
+  if (!reps.length) {
+    box.innerHTML = "";
+    return;
+  }
+  const quad = h.regions?.quadripartite;
+  const orient = (r) => {
+    const os = new Set(r.copies.map((s) => s.o));
+    if (r.copies.length < 2) return "";
+    if (os.size === 1) return "direct";
+    return r.copies.length > 2 ? "both orientations" : "inverted";
+  };
+  box.innerHTML = `<h4>${quad ? "Inverted repeat" : `${plural(reps.length, "repeat")} in the assembly path`}</h4>
+    <p class="og-ghint">${
+      quad
+        ? "Recombination between the two copies of the inverted repeat flips the SSC relative to the LSC; plastids carry both orientations."
+        : "Graph segments the contig passes through more than once, where the genome can recombine. Across direct copies (arrows pointing the same way, ribbon crossed) recombination splits the circle in two; across inverted copies (arrows pointing opposite ways) it inverts the sequence between them. Large repeats in plant mitochondria recombine often, so these forms can sit alongside the circle drawn here."
+    } Point at a row to find it on the map.</p>
+    <div class="og-rwrap"><table class="og-rtable">
+      <thead><tr><th>Repeat</th><th>Length</th><th>Copies</th><th>Recombination across it would give</th></tr></thead>
+      <tbody>${reps
+        .map(
+          (r) =>
+            `<tr data-rep="${esc(r.id)}"><td><b>${esc(r.name)}</b> <small>${esc(r.id)}</small></td><td>${kb(r.len)}</td><td>${r.copies.length}${orient(r) ? `, ${orient(r)}` : ""}${r.fuse.length ? `${r.copies.length ? ", " : ""}also in ${r.fuse.map((f) => esc(f.contig)).join(", ")}` : ""}</td><td>${outcome(r, h.regions) || "–"}</td></tr>`,
+        )
+        .join("")}</tbody>
+    </table></div>`;
+}
+
+function markRepeat(org, id) {
+  maps[org]?.h?.highlightRepeat(id);
+  $(`rp-${org}`)
+    ?.querySelectorAll("tr[data-rep]")
+    .forEach((tr) => tr.classList.toggle("on", tr.dataset.rep === id));
+}
+
+function mapLegend(org) {
+  const m = maps[org],
+    h = m?.h;
+  if (!h) return;
+  const present = new Set(h.models.map((x) => x.cls));
+  const notes = [
+    "Forward-strand genes outside the circle, reverse-strand inside",
+    h.regions?.quadripartite
+      ? "the grey band marks the inverted repeats (IRa, IRb, arrows pointing opposite ways) between the single-copy regions (LSC, SSC), joined by a ribbon"
+      : h.regions?.copies.length
+        ? `black arrows mark ${plural(h.regions.copies.length, "repeat")} (R1 the longest) in their orientation, with ribbons joining the copies, crossed where they run the same way (direct)`
+        : null,
+    h.models.some((x) => x.chords.length) ? "chords join trans-spliced exons" : null,
+    h.gc
+      ? "the inner ring is GC content, against the contig's mean (dashed)"
+      : h.sequence === "mismatch"
+        ? "GC and repeats are not shown, as the contig FASTA does not match this annotation"
+        : "GC and repeats are not shown, as there is no contig FASTA",
+    h.gc && !h.regions
+      ? "repeats are not shown, as the contig's path through the graph is not recorded"
+      : null,
+    m.linear ? `${plural(m.linear, "linear contig")} not drawn` : null,
+  ].filter(Boolean);
+  $(`l-${org}`).innerHTML =
+    CLASSES.map(([label], i) =>
+      present.has(i) ? `<span><i class="og-sw c${i}"></i>${label}</span>` : "",
+    ).join("") + `<span class="og-mapnote">${notes.join("; ")}.</span>`;
+}
+
+function mapTip(org, hit) {
+  const len = maps[org].h.contig.len;
+  const at = (p) => int((((Math.round(p) % len) + len) % len) + 1);
+  if (hit.kind === "gene" || hit.kind === "chord") {
+    const m = hit.m;
+    const g = graphs[org]?.annot.genes.find((x) => x.name === m.name);
+    const strands = new Set(m.exons.map((e) => e.strand));
+    const lo = d3.min(m.exons, (e) => e.start),
+      hi = d3.max(m.exons, (e) => e.end);
+    const head = `<b><i>${esc(m.name)}</i></b>${m.copies > 1 ? ` · copy ${m.copy} of ${m.copies}` : ""}`;
+    if (hit.kind === "chord")
+      return `${head} · trans-spliced<br>exon ${hit.a.exon || "?"} (${int(hit.a.start)}–${int(hit.a.end)}) joins exon ${hit.b.exon || "?"} (${int(hit.b.start)}–${int(hit.b.end)})`;
+    const notes = g ? geneNotes(org, g).filter((n) => !/copies$/.test(n)) : [];
+    return `${head}<br>${m.exons.length > 1 && m.chords.length ? `exons from ${int(lo)} to ${int(hi)}` : `${int(lo)}–${int(hi)}`} · ${strands.size > 1 ? "both strands" : strands.has("-") ? "reverse strand" : "forward strand"}${m.exons.length > 1 ? ` · ${m.exons.length} exons${m.approx ? " (exon ends not given)" : ""}` : ""}${notes.length ? `<br><span>${esc(notes.join(" · "))}</span>` : ""}`;
+  }
+  if (hit.kind === "repeat" && hit.rep) {
+    const { rep, s } = hit;
+    const os = new Set(rep.copies.map((c) => c.o));
+    const k = rep.copies.indexOf(s) + 1;
+    return `<b>${esc(rep.ir ? `${s.label}: inverted repeat` : `Repeat ${rep.name}`)}</b> · ${kb(rep.len)}<br>${
+      rep.copies.length > 1
+        ? `copy ${k} of ${rep.copies.length}, ${os.size === 1 ? "direct" : rep.copies.length > 2 ? "both orientations" : "inverted"} · ${at(s.from)}–${at(s.to - 1)}`
+        : `${at(s.from)}–${at(s.to - 1)}`
+    }<br><span>Recombination would give ${outcome(rep, maps[org].h.regions)}</span>`;
+  }
+  if (hit.kind === "region") {
+    const s = hit.s;
+    const n = hit.regions.steps.filter((x) => x.id === s.id).length;
+    return `<b>${s.label ? `${s.label}: ` : ""}${esc(s.title)}</b><br>${at(s.from)}–${at(s.to - 1)} · ${kb(s.to - s.from)}<br><span>graph segment ${esc(s.id)}${s.o}${n > 1 ? `, one of ${n} copies` : ""}</span>`;
+  }
+  if (hit.kind === "gc")
+    return `GC ${d3.format(".1%")(hit.w.gc ?? hit.mean)} in ${int(hit.w.a + 1)}–${int(hit.w.b)}<br><span>contig mean ${d3.format(".1%")(hit.mean)}</span>`;
+  return null;
+}
+
+function wireMap(org) {
+  const box = $(`g-${org}`);
+  const svg = box.querySelector(".cm-svg"),
+    tip = box.querySelector(".og-tip");
+  if (svg.dataset.wired) return;
+  svg.dataset.wired = "1";
+  let rep = null;
+  const setRep = (id) => {
+    if (id !== rep) markRepeat(org, (rep = id));
+  };
+  svg.addEventListener("pointermove", (e) => {
+    const hit = maps[org]?.h?.pick(e);
+    setRep(hit?.kind === "repeat" ? hit.rep?.id ?? null : null);
+    const html = hit && mapTip(org, hit);
+    if (!html) {
+      tip.hidden = true;
+      return;
+    }
+    tip.innerHTML = html;
+    const r = box.getBoundingClientRect();
+    tip.style.left = Math.max(4, Math.min(r.width - 224, e.clientX - r.left + 12)) + "px";
+    tip.style.top = e.clientY - r.top + 12 + "px";
+    tip.hidden = false;
+  });
+  svg.addEventListener("pointerleave", () => {
+    tip.hidden = true;
+    setRep(null);
+  });
+  // the table's rows find their repeat on the map
+  const table = $(`rp-${org}`);
+  table.addEventListener("mouseover", (e) =>
+    setRep(e.target.closest("tr[data-rep]")?.dataset.rep ?? null),
+  );
+  table.addEventListener("mouseleave", () => setRep(null));
+  // click a gene on the map to pin it, as in the list
+  svg.addEventListener("click", (e) => {
+    const hit = maps[org]?.h?.pick(e);
+    if (hit?.m) togglePin(org, hit.m.name);
+  });
+}
+
+function saveBlob(blob, name) {
+  const a = Object.assign(document.createElement("a"), {
+    href: URL.createObjectURL(blob),
+    download: name,
+  });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// One SVG of the given drawn maps, with the colour key for their genes
+function mapFile(org, svgs, models) {
+  const box = $(`g-${org}`);
+  const css = getComputedStyle(svgs[0]);
+  const present = [...new Set(models.map((x) => x.cls))].sort((a, b) => a - b);
+  return exportMap(svgs, {
+    title: `${nameOf(state.species)}, ${ORGS[org].toLowerCase()}`,
+    key: present.map((i) => [CLASSES[i][0], css.getPropertyValue(`--c${i}`).trim()]),
+    source: `${location.host}/organelles.html#${state.species} · data: ${index.repo} at ${index.commit.slice(0, 7)}`,
+    background: getComputedStyle(box).backgroundColor,
+    ink: css.color,
+    muted: css.getPropertyValue("--ink-3").trim(),
+  });
+}
+
+// The Download card: every circular contig of the organelle in one SVG,
+// drawn afresh off screen (so whatever is pinned or zoomed is left alone)
+async function downloadMaps(org, button) {
+  const key = state.species;
+  const label = button.querySelector("span");
+  const was = label.textContent;
+  label.textContent = "Drawing…";
+  try {
+    if (!mapLoads[org]) mapLoads[org] = loadMap(key, org);
+    await mapLoads[org];
+    const m = maps[org];
+    if (state.species !== key) return;
+    if (!m) {
+      label.textContent = "No circular contig";
+      return;
+    }
+    const box = $(`g-${org}`);
+    const NS = "http://www.w3.org/2000/svg";
+    const drawn = m.contigs.map((c) => {
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("class", "cm-svg cm-off");
+      box.append(svg);
+      return { svg, h: drawMap(svg, mapInfo(org, c)) };
+    });
+    try {
+      const { text } = mapFile(
+        org,
+        drawn.map((d) => d.svg),
+        drawn.flatMap((d) => d.h.models),
+      );
+      saveBlob(
+        new Blob([text], { type: "image/svg+xml;charset=utf-8" }),
+        `${key}-${org}-circular-map.svg`,
+      );
+    } finally {
+      drawn.forEach((d) => d.svg.remove());
+    }
+    label.textContent = was;
+  } catch (err) {
+    label.textContent = "Could not draw it just now";
+    console.error(err);
+  }
+}
+
+async function saveMap(org, format) {
+  const m = maps[org];
+  if (!m?.h) return;
+  const svg = $(`g-${org}`).querySelector(".cm-svg");
+  const { text, width, height } = mapFile(org, [svg], m.h.models);
+  const name = `${state.species}-${org}-${m.contig}-map`;
+  const blob = new Blob([text], { type: "image/svg+xml;charset=utf-8" });
+  if (format === "svg") return saveBlob(blob, name + ".svg");
+  // PNG at three times the drawing's size
+  const img = new Image();
+  img.src = URL.createObjectURL(blob);
+  await img.decode();
+  const canvas = Object.assign(document.createElement("canvas"), {
+    width: width * 3,
+    height: height * 3,
+  });
+  const ctx = canvas.getContext("2d");
+  ctx.scale(3, 3);
+  ctx.drawImage(img, 0, 0, width, height);
+  URL.revokeObjectURL(img.src);
+  canvas.toBlob((b) => saveBlob(b, name + ".png"), "image/png");
 }
 
 function depthScale(graph) {
@@ -649,7 +1046,7 @@ function geneDetail(org, name) {
       : ""
   }${
     edits.length || g.frameshifts.length
-      ? `<p class="og-gdkey">${edits.length ? `<span><i class="og-key-edit"></i>predicted edit</span>` : ""}${g.frameshifts.length ? `<span><i class="og-key-fs"></i>frameshift</span>` : ""} marked on the graph</p>`
+      ? `<p class="og-gdkey">${edits.length ? `<span><i class="og-key-edit"></i>predicted edit</span>` : ""}${g.frameshifts.length ? `<span><i class="og-key-fs"></i>frameshift</span>` : ""} marked on the ${state.view[org] === "map" ? "map" : "graph"}</p>`
       : ""
   }`;
   box.hidden = false;
@@ -666,7 +1063,7 @@ function renderGenes(org, annot) {
     .sort((a, b) => a[0] - b[0]);
   const nEdit = d3.sum(annot.genes, (g) => g.edits);
   box.innerHTML =
-    `<h4>${int(annot.genes.length)} genes</h4><p class="og-ghint">${nEdit ? "Small numbers count each gene's predicted RNA edits; a" : "A"} red edge marks a frameshift or a remaining stop codon. Point at a gene to find it on the graph, click to pin it.</p>` +
+    `<h4>${int(annot.genes.length)} genes</h4><p class="og-ghint">${nEdit ? "Small numbers count each gene's predicted RNA edits; a" : "A"} red edge marks a frameshift or a remaining stop codon. Point at a gene to find it on the graph or map, click to pin it.</p>` +
     groups
       .map(
         ([c, gs]) =>
@@ -682,33 +1079,38 @@ function renderGenes(org, annot) {
       .join("");
 }
 
+// A gene highlighted on the graph and the map at once
+function setGene(org, name) {
+  graphs[org]?.h.highlight(name);
+  maps[org]?.h?.highlight(name);
+  geneDetail(org, name);
+}
+
+function togglePin(org, name) {
+  pins[org] = pins[org] === name ? null : name;
+  document
+    .querySelectorAll(`.og-card[data-org="${org}"] .og-gene`)
+    .forEach((x) =>
+      x.setAttribute("aria-pressed", String(x.dataset.gene === pins[org])),
+    );
+  setGene(org, pins[org]);
+}
+
 function wireGraph(org) {
   const card = document.querySelector(`.og-card[data-org="${org}"]`);
   const g = graphs[org];
   const tip = card.querySelector(".og-tip");
-  const svg = card.querySelector("svg");
-  let pinned = null;
-  const setGene = (name) => {
-    g.h.highlight(name);
-    geneDetail(org, name);
-  };
+  const svg = card.querySelector(".og-gsvg");
   card.querySelector(".og-genes").addEventListener("mouseover", (e) => {
     const b = e.target.closest(".og-gene");
-    if (b && !pinned) setGene(b.dataset.gene);
+    if (b && !pins[org]) setGene(org, b.dataset.gene);
   });
   card.querySelector(".og-genes").addEventListener("mouseout", () => {
-    if (!pinned) setGene(null);
+    if (!pins[org]) setGene(org, null);
   });
   card.querySelector(".og-genes").addEventListener("click", (e) => {
     const b = e.target.closest(".og-gene");
-    if (!b) return;
-    pinned = pinned === b.dataset.gene ? null : b.dataset.gene;
-    card
-      .querySelectorAll(".og-gene")
-      .forEach((x) =>
-        x.setAttribute("aria-pressed", String(x.dataset.gene === pinned)),
-      );
-    setGene(pinned);
+    if (b) togglePin(org, b.dataset.gene);
   });
   svg.addEventListener("pointermove", (e) => {
     const el = e.target.closest(".bd-seg, .bd-gene");
@@ -823,7 +1225,20 @@ $("species").addEventListener("click", (e) => {
   const mode = e.target.closest("[data-mode]")?.dataset.mode;
   const act = e.target.closest("[data-act]")?.dataset.act;
   const file = e.target.closest(".og-file")?.dataset.path;
-  if (mode) {
+  const view = e.target.closest("[data-view]")?.dataset.view;
+  const saveAs = e.target.closest("[data-save]")?.dataset.save;
+  const mapCard = e.target.closest("[data-mapsvg]");
+  if (mapCard) {
+    downloadMaps(org, mapCard);
+  } else if (view) {
+    state.view[org] = view;
+    setView(org, view);
+  } else if (saveAs) {
+    saveMap(org, saveAs).catch((err) => console.error(err));
+  } else if (act && state.view[org] === "map") {
+    const h = maps[org]?.h;
+    if (h) act === "reset" ? h.reset() : h.zoomBy(act === "in" ? 1.6 : 1 / 1.6);
+  } else if (mode) {
     state.colour[org] = mode;
     card
       .querySelectorAll("[data-mode]")
@@ -850,6 +1265,14 @@ $("species").addEventListener("click", (e) => {
       );
     });
   }
+});
+$("species").addEventListener("change", (e) => {
+  const sel = e.target.closest(".og-contig");
+  const org = sel?.closest(".og-card")?.dataset.org;
+  if (!org || !maps[org]) return;
+  maps[org].contig = sel.value;
+  drawContig(org);
+  $(`g-${org}`).querySelector(".og-tip").hidden = true;
 });
 addEventListener("hashchange", () => {
   const k = decodeURIComponent(location.hash.slice(1));
