@@ -83,7 +83,9 @@ def gff_summary(path):
     """Gene, splicing, editing and frameshift counts from one merged GFF3.
 
     As on the page, where a gene has an edited or reconstructed model the raw
-    hits for it are set aside, so a gene counts once, at its best model.
+    hits for it are set aside, so a gene counts once, at its best model. The
+    second inverted-repeat copy of a gene (repeat_of=) repeats the first's
+    sites, so it is set aside too when the first is kept.
     Trans-splicing is poa's own call: exception=trans-splicing on a model with
     a trans or other-contig junction."""
     feats, kids = {}, defaultdict(list)
@@ -113,6 +115,8 @@ def gff_summary(path):
     for name, models in genes.items():
         better = [g for g in models if g.get("annotation_tier", "raw") != "raw"]
         kept = better or models
+        ids = {g["ID"] for g in kept}
+        kept = [g for g in kept if g.get("repeat_of") not in ids]
         out["genes"] += 1
         spliced = trans = edited = fs = stops = False
         for g in kept:
