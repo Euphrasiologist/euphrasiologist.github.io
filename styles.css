@@ -4062,6 +4062,153 @@ a.output:hover {
   font-size: inherit;
 }
 
+/* Tables in posts (kramdown's plain <table>): ruled rows, a tinted header,
+   tabular figures. On narrow screens a wide table scrolls on its own. */
+.post-body table {
+  width: 100%;
+  margin: 1.4em 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.post-body th,
+.post-body td {
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+
+.post-body th {
+  font: 600 0.8rem/1.3 var(--sans);
+  color: var(--ink-2);
+  background: var(--paper-2);
+  border-bottom-color: var(--rule-strong);
+  white-space: nowrap;
+}
+
+.post-body tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.post-body tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--paper-2) 45%, transparent);
+}
+
+.post-body tbody tr:hover td {
+  background: var(--accent-soft);
+}
+
+/* The first column names the row */
+.post-body td:first-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.post-body td code,
+.post-body th code {
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+
+/* Figures stay on one line */
+.post-body td[style*="right"] {
+  white-space: nowrap;
+}
+
+/* At least as wide as the text column (44em of 1.05rem text), and wider
+   where the content needs it, up to the page width, rather than wrap every
+   cell. (`.post-body > *` caps children at 44em, which in a table's smaller
+   type is narrower than the text.) */
+.post-body > table {
+  width: auto;
+  min-width: min(100%, 46.2rem);
+  max-width: 100%;
+}
+
+@media (max-width: 700px) {
+  .post-body table {
+    display: block;
+    overflow-x: auto;
+  }
+  .post-body td {
+    white-space: nowrap;
+  }
+}
+
+/* Code highlighting: Rouge's token classes (kramdown on GitHub Pages) */
+:root {
+  --hl-kw: #6a4c9c;
+  --hl-str: #2b6b3f;
+  --hl-num: #8f5a00;
+  --hl-com: #5f6861;
+  --hl-fn: #1d5c8f;
+  --hl-flag: #9a4214;
+  --hl-ns: #0d6b63;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hl-kw: #c3aef0;
+    --hl-str: #8fd0a0;
+    --hl-num: #e7c15a;
+    --hl-com: #8d968f;
+    --hl-fn: #8ec3ef;
+    --hl-flag: #f0a56a;
+    --hl-ns: #6fd0c4;
+  }
+}
+
+:root[data-theme="dark"] {
+  --hl-kw: #c3aef0;
+  --hl-str: #8fd0a0;
+  --hl-num: #e7c15a;
+  --hl-com: #8d968f;
+  --hl-fn: #8ec3ef;
+  --hl-flag: #f0a56a;
+  --hl-ns: #6fd0c4;
+}
+
+.highlight pre code {
+  color: var(--ink);
+  /* >= stays >=, as typed */
+  font-variant-ligatures: none;
+}
+.highlight .k, .highlight .kd, .highlight .kn, .highlight .kr,
+.highlight .kp, .highlight .kc, .highlight .kt { color: var(--hl-kw); }
+.highlight .kt, .highlight .kc { font-weight: 500; }
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sb,
+.highlight .sc, .highlight .sd, .highlight .sh, .highlight .sx,
+.highlight .sr, .highlight .ss { color: var(--hl-str); }
+.highlight .se, .highlight .si { color: var(--hl-str); font-weight: 600; }
+.highlight .m, .highlight .mi, .highlight .mf, .highlight .mh,
+.highlight .mo, .highlight .il { color: var(--hl-num); }
+.highlight .c, .highlight .c1, .highlight .cm, .highlight .cs,
+.highlight .cd { color: var(--hl-com); font-style: italic; }
+.highlight .ch, .highlight .cp { color: var(--hl-com); }
+.highlight .nf, .highlight .fm, .highlight .nb, .highlight .bp,
+.highlight .nd { color: var(--hl-fn); }
+.highlight .nt, .highlight .na { color: var(--hl-flag); }
+.highlight .nn, .highlight .nc { color: var(--hl-ns); }
+.highlight .nv, .highlight .vi, .highlight .vg { color: var(--hl-kw); }
+.highlight .o, .highlight .ow, .highlight .p { color: var(--ink-2); }
+/* In shell, Rouge colours known command names, which catches mmft's own
+   subcommands (grep, seq) at random; leave commands plain */
+.language-bash .highlight .nb,
+.language-console .highlight .nb,
+.language-sh .highlight .nb { color: inherit; }
+/* console blocks: the prompt can't be selected, so a copy is just the command */
+.highlight .gp { color: var(--hl-com); user-select: none; }
+.highlight .go { color: var(--ink-2); }
+.highlight .err { color: inherit; background: none; }
+
 .tl-sat {
   margin-top: 18px;
 }
