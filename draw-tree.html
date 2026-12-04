@@ -1,0 +1,368 @@
+---
+layout: default
+title: Draw a phylogenetic tree
+section: figures
+permalink: /draw-tree.html
+summary: Paste a tree from IQ-TREE, RAxML, MEGA, MrBayes, BEAST or R and draw it in your browser, rectangular, circular or unrooted, with branch lengths, support values, coloured and named groups and a movable root, then download it as SVG or PNG.
+---
+
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow"><a href="/figures.html">Figures</a> · For students</p>
+    <h1>Draw a phylogenetic tree</h1>
+    <p class="lede">
+      Paste a tree from IQ-TREE, RAxML, MEGA, MrBayes, BEAST or R and it is
+      drawn here, in your browser. Change the layout, labels and support
+      values, colour and name groups, move the root, then download a figure
+      for your report. Nothing is uploaded: your tree stays on your computer.
+    </p>
+  </div>
+</section>
+
+<section class="section td">
+  <div class="wrap">
+    <div class="td-card td-input" id="drop">
+      <div class="td-step">
+        <span class="td-num" aria-hidden="true">1</span>
+        <h2>Paste your tree</h2>
+        <span class="td-aside">Newick or NEXUS, as your program wrote it</span>
+      </div>
+      <textarea
+        id="newick"
+        spellcheck="false"
+        autocomplete="off"
+        rows="4"
+        aria-label="Your tree, in Newick or NEXUS format"
+        placeholder="For example: ((Human:0.1,Chimp:0.1)95:0.2,Gorilla:0.3);"
+      ></textarea>
+      <div class="td-row">
+        <button type="button" class="chip" id="open">Open a file…</button>
+        <input
+          type="file"
+          id="file"
+          hidden
+          accept=".nwk,.newick,.tre,.tree,.trees,.treefile,.contree,.support,.bestTree,.nex,.nexus,.nxs,.txt"
+        />
+        <span class="td-or">or try an example:</span>
+        <button type="button" class="chip" data-example="primates">Primates</button>
+        <button type="button" class="chip" data-example="grasses">Grasses (IQ-TREE)</button>
+        <button type="button" class="chip" data-example="angiosperms">Flowering plants</button>
+        <button type="button" class="chip td-clear" id="clear">Clear</button>
+      </div>
+      <div id="status" class="td-status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="td-main">
+      <div class="td-stage" id="stage">
+        <div class="td-tools">
+          <button type="button" class="chip" id="undo" disabled>Undo</button>
+          <button type="button" class="chip" id="midpoint" title="Put the root halfway along the longest path between two tips">Midpoint root</button>
+          <button type="button" class="chip" id="tidy" title="Sort the branches by size (ladderize); click again to sort the other way">Tidy order</button>
+          <button type="button" class="chip" id="reset" title="Go back to the tree as it was pasted">Undo all changes</button>
+          <label class="td-check td-fit"><input type="checkbox" id="fit" checked /> Fit to window</label>
+        </div>
+        <p class="td-hint">
+          Click any branch, node or name to colour that group, flip it, fold it
+          away, label it or put the root there. To label tips that are not one
+          group, such as the species from one region, click the first tip, then
+          hold Shift and click the last.
+        </p>
+        <p class="td-anchornote" id="anchornote" role="status" hidden>
+          Now click the last tip of the run (or the same tip again for just
+          that one). Press Esc to stop.
+        </p>
+        <p class="td-rootnote" id="rootnote" hidden>
+          <b>This tree has no root yet.</b> The program that made it started
+          drawing from an arbitrary point, so the order of the first few
+          branches means nothing. Click your outgroup (a species you know falls
+          outside the rest) and choose <b>Put the root here</b>, or use
+          <b>Midpoint root</b>.
+        </p>
+        <div class="td-canvas" id="canvas"></div>
+
+        <div class="td-step td-step3">
+          <span class="td-num" aria-hidden="true">3</span>
+          <h2>Download</h2>
+        </div>
+        <div class="td-dls">
+          <button type="button" class="td-dlb" data-dl="svg" disabled>
+            <b>SVG</b><span>Sharp at any size. Opens in PowerPoint, Inkscape or Illustrator to edit further.</span>
+          </button>
+          <button type="button" class="td-dlb" data-dl="png" disabled>
+            <b>PNG</b><span>A picture for Word or Google Docs, at three times screen resolution.</span>
+          </button>
+          <button type="button" class="td-dlb" data-dl="nwk" disabled>
+            <b>Newick</b><span>The tree itself, with your new root, flips and names, to use elsewhere.</span>
+          </button>
+        </div>
+        <label class="td-check td-sub"><input type="checkbox" id="transparent" /> PNG with a transparent background</label>
+
+        <div class="td-tip" id="tip" hidden></div>
+        <div class="td-pop" id="pop" hidden role="dialog" aria-label="Options for this part of the tree"></div>
+      </div>
+
+      <form class="td-card td-panel" id="panel" aria-label="How the tree looks" onsubmit="return false">
+        <div class="td-step">
+          <span class="td-num" aria-hidden="true">2</span>
+          <h2>Change how it looks</h2>
+        </div>
+
+        <fieldset class="td-group">
+          <legend>Layout</legend>
+          <div class="td-seg" data-seg="layout">
+            <button type="button" data-v="rect">Rectangular</button>
+            <button type="button" data-v="circle">Circular</button>
+            <button type="button" data-v="unrooted">Unrooted</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="td-group" id="g-len">
+          <legend>Branch lengths</legend>
+          <div class="td-seg" data-seg="lengths">
+            <button type="button" data-v="true">To scale</button>
+            <button type="button" data-v="false">Line up the tips</button>
+          </div>
+          <p class="td-note" id="len-note"></p>
+          <label class="td-check"><input type="checkbox" data-set="showLengths" /> Write the length on each branch</label>
+          <label class="td-field td-sub" data-when="showLengths">
+            Decimal places
+            <select data-set="digits" data-num>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+              <option>4</option>
+              <option>5</option>
+            </select>
+          </label>
+          <label class="td-check"><input type="checkbox" data-set="scaleBar" /> Scale bar</label>
+          <label class="td-field td-sub" data-when="scaleBar">
+            Units
+            <input type="text" data-set="units" placeholder="e.g. substitutions/site" maxlength="40" />
+          </label>
+        </fieldset>
+
+        <fieldset class="td-group" id="g-sup">
+          <legend>Support values</legend>
+          <p class="td-note" id="sup-note"></p>
+          <label class="td-check"><input type="checkbox" data-set="showSupport" /> Show support values</label>
+          <div data-when="showSupport" class="td-stack">
+            <div class="td-seg" data-seg="supportStyle">
+              <button type="button" data-v="num">Numbers</button>
+              <button type="button" data-v="dot">Dots</button>
+            </div>
+            <div class="td-seg" data-seg="supportWhich" id="sup-which" hidden></div>
+            <div class="td-range">
+              <label for="r-min">Hide values below</label>
+              <output for="r-min"></output>
+              <input type="range" id="r-min" min="0" max="100" step="1" data-set="supportMin" />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="td-group">
+          <legend>Labels</legend>
+          <div class="td-range">
+            <label for="r-tip">Tip names</label>
+            <output for="r-tip"></output>
+            <input type="range" id="r-tip" min="6" max="36" step="1" data-set="tipSize" />
+          </div>
+          <div class="td-range">
+            <label for="r-num">Numbers on branches</label>
+            <output for="r-num"></output>
+            <input type="range" id="r-num" min="6" max="28" step="1" data-set="nodeSize" />
+          </div>
+          <div class="td-seg" data-seg="font">
+            <button type="button" data-v="sans">Sans-serif</button>
+            <button type="button" data-v="serif">Serif</button>
+          </div>
+          <label class="td-check"><input type="checkbox" data-set="italic" /> Italic tip names, for species</label>
+          <label class="td-check"><input type="checkbox" data-set="spaces" /> Show _ as a space</label>
+          <label class="td-check" id="c-align"><input type="checkbox" data-set="align" /> Line up the tip names</label>
+          <label class="td-check"><input type="checkbox" data-set="colourNames" /> Colour names with their group</label>
+          <label class="td-check" id="c-names" hidden><input type="checkbox" data-set="nodeNames" /> Names of internal nodes</label>
+        </fieldset>
+
+        <fieldset class="td-group">
+          <legend>Size and lines</legend>
+          <div class="td-range" data-layout="rect">
+            <label for="r-width">Width</label>
+            <output for="r-width"></output>
+            <button type="button" class="td-auto" data-auto="width" title="Fit the window">auto</button>
+            <input type="range" id="r-width" min="100" max="2400" step="10" data-set="width" />
+          </div>
+          <div class="td-range" data-layout="rect">
+            <label for="r-gap">Space between tips</label>
+            <output for="r-gap"></output>
+            <input type="range" id="r-gap" min="1" max="4" step="0.1" data-set="spacing" />
+          </div>
+          <div class="td-range" data-layout="circle unrooted">
+            <label for="r-size">Size</label>
+            <output for="r-size"></output>
+            <button type="button" class="td-auto" data-auto="size" title="Size it to fit the names">auto</button>
+            <input type="range" id="r-size" min="60" max="2400" step="10" data-set="size" />
+          </div>
+          <div class="td-range">
+            <label for="r-line">Line thickness</label>
+            <output for="r-line"></output>
+            <input type="range" id="r-line" min="0.5" max="6" step="0.25" data-set="lineWidth" />
+          </div>
+        </fieldset>
+
+        <button type="button" class="chip" id="defaults">Back to the default look</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section td-help">
+  <div class="wrap">
+    <div class="td-help-grid">
+      <div>
+        <h2>Reading a tree</h2>
+        <figure class="td-parts">
+          <svg viewBox="0 0 460 240" role="img" aria-labelledby="parts-t">
+            <title id="parts-t">A tree of four species, A to D, with its parts labelled: the tips, a node, a branch, the root, a support value and the scale bar</title>
+            <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M50 120H70M70 120V65H160M70 120V175H130" />
+              <path d="M160 65V40H290M160 65V90H250" />
+              <path d="M130 175V155H300M130 175V195H220" />
+            </g>
+            <g fill="currentColor" font-size="14" font-style="italic">
+              <text x="296" y="45">A</text>
+              <text x="256" y="95">B</text>
+              <text x="306" y="160">C</text>
+              <text x="226" y="200">D</text>
+            </g>
+            <g fill="currentColor" font-size="11">
+              <text x="156" y="60" text-anchor="end">98</text>
+              <text x="126" y="170" text-anchor="end">71</text>
+            </g>
+            <circle cx="160" cy="65" r="4.5" fill="var(--accent)" />
+            <circle cx="70" cy="120" r="4.5" fill="var(--gold)" />
+            <g fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3" opacity=".6">
+              <path d="M310 40H326M166 65H326M226 153L326 128M144 50L124 30" />
+            </g>
+            <g font-size="12" fill="currentColor">
+              <text x="330" y="44">tips: the species</text>
+              <text x="330" y="62">a node: the common</text>
+              <text x="330" y="76">ancestor of A and B</text>
+              <text x="330" y="132">a branch</text>
+              <text x="30" y="24">support for A and B</text>
+              <text x="8" y="108">the root</text>
+            </g>
+            <path d="M70 226H150M70 221V231M150 221V231" stroke="currentColor" stroke-width="1.4" fill="none" />
+            <text x="110" y="216" text-anchor="middle" font-size="11" fill="currentColor">0.05</text>
+            <text x="160" y="230" font-size="12" fill="currentColor">scale bar: substitutions per site</text>
+          </svg>
+        </figure>
+        <ul class="td-list">
+          <li>
+            <b>Read relationships from the nodes, not from the order of the
+            tips.</b> A and B are each other’s closest relatives because they
+            share the most recent common ancestor. Flipping a group round its
+            node changes nothing: click a node and choose Flip to see.
+          </li>
+          <li>
+            <b>Branch lengths</b>, when the tree is drawn to scale, show how much
+            change happened along each branch, usually in substitutions per
+            site. The scale bar gives the size.
+          </li>
+          <li>
+            <b>Support values</b> say how strongly your data back each group.
+            Bootstrap values of 70 or more are often taken as good support;
+            posterior probabilities of 0.95 or more as strong. IQ-TREE’s pair of
+            SH-aLRT / UFBoot values is usually trusted at 80 and 95.
+          </li>
+          <li>
+            <b>The root</b> is the common ancestor of everything in the tree.
+            Most programs (IQ-TREE, RAxML, PhyML, FastTree) write unrooted trees,
+            so root yours on an outgroup, a species you know sits outside the
+            group you study, or at the midpoint.
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Finding your tree file</h2>
+        <div class="gs-tablewrap">
+          <table class="td-table">
+            <thead>
+              <tr><th>Program</th><th>What to paste</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>IQ-TREE</td><td><code>.treefile</code>, the best tree with any support values; <code>.contree</code> for the bootstrap consensus</td></tr>
+              <tr><td>RAxML-NG</td><td><code>.raxml.support</code> (with bootstrap values) or <code>.raxml.bestTree</code></td></tr>
+              <tr><td>MEGA</td><td>In the Tree Explorer, File → Export Current Tree (Newick)</td></tr>
+              <tr><td>MrBayes</td><td><code>.con.tre</code>, the whole file (it is NEXUS)</td></tr>
+              <tr><td>BEAST</td><td>The file TreeAnnotator writes (NEXUS)</td></tr>
+              <tr><td>PhyML</td><td><code>_phyml_tree.txt</code></td></tr>
+              <tr><td>R (ape)</td><td>The text printed by <code>write.tree(tree)</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="td-small">
+          Open the file in any text editor, or use <b>Open a file…</b> above.
+          Paste it all: if a file holds several trees, you can pick which one to
+          draw.
+        </p>
+
+        <h2 class="td-h2b">Questions</h2>
+        <details class="td-faq">
+          <summary>It says it couldn’t read my tree</summary>
+          <p>
+            The message marks the place it got stuck. Most often part of the
+            tree was missed when copying (check the end, which should be
+            <code>);</code>), a bracket is missing, or an alignment was pasted
+            rather than a tree. Press <b>Show me in the box</b> to jump there.
+          </p>
+        </details>
+        <details class="td-faq">
+          <summary>Why do my names have underscores?</summary>
+          <p>
+            Newick uses spaces and some punctuation for its own purposes, so
+            programs swap spaces in names for <code>_</code>. They are shown as
+            spaces unless you untick <b>Show _ as a space</b>.
+          </p>
+        </details>
+        <details class="td-faq">
+          <summary>My tree looks different from my lab partner’s</summary>
+          <p>
+            Check the root first: the same unrooted tree, rooted in two places,
+            looks quite different. Then remember that flipping branches round a
+            node never changes the tree; <b>Tidy order</b> sorts them for you.
+          </p>
+        </details>
+        <details class="td-faq">
+          <summary>How do I mark where each species comes from?</summary>
+          <p>
+            Click the first species, then hold Shift and click the last (or
+            choose <b>Pick a run of tips</b>), and choose <b>Label them</b>.
+            Type a note such as a region, and draw it as a bar, a curly bracket
+            or a shaded box. Labels can cover tips that are not a group in the
+            tree; if those tips end up apart, the label is drawn beside each
+            run of them, which is itself worth a sentence in your report. Click
+            a label to change or remove it.
+          </p>
+        </details>
+        <details class="td-faq">
+          <summary>Can I use the figure in my report?</summary>
+          <p>
+            Yes. SVG stays sharp at any size and can be edited further; PNG is
+            simplest for Word or Google Docs. The group colours are the
+            Okabe–Ito set, which stays distinct for most kinds of colour
+            blindness. Say in your figure legend what the support values are and
+            what the scale bar measures.
+          </p>
+        </details>
+        <details class="td-faq">
+          <summary>Is my tree uploaded anywhere?</summary>
+          <p>
+            No. It is read and drawn by your own browser, and kept in its
+            storage so a refresh doesn’t lose your work. <b>Clear</b> removes it.
+          </p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+<script type="module" src="/js/tree-drawer.js"></script>
