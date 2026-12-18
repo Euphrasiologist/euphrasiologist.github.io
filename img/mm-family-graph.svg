@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Title: family Pages: 1 -->
+<svg width="436pt" height="368pt"
+ viewBox="0.00 0.00 435.69 367.56" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(8.64 358.92)">
+<title>family</title>
+<!-- mm&#45;io -->
+<g id="node1" class="node">
+<title>mm&#45;io</title>
+<path fill="#6a4c9c" stroke="#6a4c9c" stroke-width="1.2" d="M410.25,-236.48C410.25,-236.48 371.85,-236.48 371.85,-236.48 367.77,-236.48 363.69,-232.4 363.69,-228.32 363.69,-228.32 363.69,-220.16 363.69,-220.16 363.69,-216.08 367.77,-212 371.85,-212 371.85,-212 410.25,-212 410.25,-212 414.33,-212 418.41,-216.08 418.41,-220.16 418.41,-220.16 418.41,-228.32 418.41,-228.32 418.41,-232.4 414.33,-236.48 410.25,-236.48"/>
+<text text-anchor="middle" x="391.05" y="-218.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#ffffff">mm&#45;io</text>
+</g>
+<!-- mmft -->
+<g id="node2" class="node">
+<title>mmft</title>
+<path fill="#ece6f6" stroke="#6a4c9c" stroke-width="1.2" d="M315.53,-219.48C315.53,-219.48 277.85,-219.48 277.85,-219.48 273.77,-219.48 269.69,-215.4 269.69,-211.32 269.69,-211.32 269.69,-203.16 269.69,-203.16 269.69,-199.08 273.77,-195 277.85,-195 277.85,-195 315.53,-195 315.53,-195 319.61,-195 323.69,-199.08 323.69,-203.16 323.69,-203.16 323.69,-211.32 323.69,-211.32 323.69,-215.4 319.61,-219.48 315.53,-219.48"/>
+<text text-anchor="middle" x="296.69" y="-201.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#16201a">mmft</text>
+</g>
+<!-- mmft&#45;&gt;mm&#45;io -->
+<g id="edge1" class="edge">
+<title>mmft&#45;&gt;mm&#45;io</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M323.91,-212.07C333.87,-213.9 345.36,-216.01 355.94,-217.96"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="355.53,-220.02 361.81,-219.04 356.29,-215.89 355.53,-220.02"/>
+</g>
+<!-- mmst -->
+<g id="node3" class="node">
+<title>mmst</title>
+<path fill="#ece6f6" stroke="#6a4c9c" stroke-width="1.2" d="M315.53,-270.48C315.53,-270.48 277.85,-270.48 277.85,-270.48 273.77,-270.48 269.69,-266.4 269.69,-262.32 269.69,-262.32 269.69,-254.16 269.69,-254.16 269.69,-250.08 273.77,-246 277.85,-246 277.85,-246 315.53,-246 315.53,-246 319.61,-246 323.69,-250.08 323.69,-254.16 323.69,-254.16 323.69,-262.32 323.69,-262.32 323.69,-266.4 319.61,-270.48 315.53,-270.48"/>
+<text text-anchor="middle" x="296.69" y="-252.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#16201a">mmst</text>
+</g>
+<!-- mmst&#45;&gt;mm&#45;io -->
+<g id="edge2" class="edge">
+<title>mmst&#45;&gt;mm&#45;io</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M323.91,-248.59C334.06,-244.85 345.8,-240.53 356.55,-236.57"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="356.98,-238.65 361.88,-234.61 355.53,-234.71 356.98,-238.65"/>
+</g>
+<!-- mmat -->
+<g id="node4" class="node">
+<title>mmat</title>
+<path fill="#ece6f6" stroke="#6a4c9c" stroke-width="1.2" d="M194.92,-262.48C194.92,-262.48 157.24,-262.48 157.24,-262.48 153.16,-262.48 149.08,-258.4 149.08,-254.32 149.08,-254.32 149.08,-246.16 149.08,-246.16 149.08,-242.08 153.16,-238 157.24,-238 157.24,-238 194.92,-238 194.92,-238 199,-238 203.08,-242.08 203.08,-246.16 203.08,-246.16 203.08,-254.32 203.08,-254.32 203.08,-258.4 199,-262.48 194.92,-262.48"/>
+<text text-anchor="middle" x="176.08" y="-244.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#16201a">mmat</text>
+</g>
+<!-- mmat&#45;&gt;mmft -->
+<g id="edge3" class="edge">
+<title>mmat&#45;&gt;mmft</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M203.41,-242.09C211.85,-239.38 221.2,-236.28 229.69,-233.24 240.43,-229.39 252.04,-224.93 262.48,-220.79"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="263.16,-222.78 267.95,-218.61 261.6,-218.88 263.16,-222.78"/>
+</g>
+<!-- mmat&#45;&gt;mmst -->
+<g id="edge4" class="edge">
+<title>mmat&#45;&gt;mmst</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M203.4,-252.02C220.76,-253.19 243.63,-254.73 262.27,-255.99"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="261.65,-258.05 267.78,-256.36 261.93,-253.86 261.65,-258.05"/>
+</g>
+<!-- mmkt -->
+<g id="node5" class="node">
+<title>mmkt</title>
+<path fill="#ece6f6" stroke="#6a4c9c" stroke-width="1.2" d="M194.92,-296.48C194.92,-296.48 157.24,-296.48 157.24,-296.48 153.16,-296.48 149.08,-292.4 149.08,-288.32 149.08,-288.32 149.08,-280.16 149.08,-280.16 149.08,-276.08 153.16,-272 157.24,-272 157.24,-272 194.92,-272 194.92,-272 199,-272 203.08,-276.08 203.08,-280.16 203.08,-280.16 203.08,-288.32 203.08,-288.32 203.08,-292.4 199,-296.48 194.92,-296.48"/>
+<text text-anchor="middle" x="176.08" y="-278.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#16201a">mmkt</text>
+</g>
+<!-- mmkt&#45;&gt;mmft -->
+<g id="edge5" class="edge">
+<title>mmkt&#45;&gt;mmft</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M203.43,-278.11C212.13,-275.48 221.63,-271.91 229.69,-267.24 249.15,-255.96 267.78,-238.17 280.25,-224.88"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="281.56,-226.56 284.07,-220.72 278.47,-223.71 281.56,-226.56"/>
+</g>
+<!-- mmkt&#45;&gt;mmst -->
+<g id="edge6" class="edge">
+<title>mmkt&#45;&gt;mmst</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M203.4,-278.47C220.76,-274.67 243.63,-269.65 262.27,-265.57"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="262.4,-267.69 267.81,-264.35 261.5,-263.58 262.4,-267.69"/>
+</g>
+<!-- mmbt -->
+<g id="node6" class="node">
+<title>mmbt</title>
+<path fill="#ece6f6" stroke="#6a4c9c" stroke-width="1.2" d="M194.92,-126.48C194.92,-126.48 157.24,-126.48 157.24,-126.48 153.16,-126.48 149.08,-122.4 149.08,-118.32 149.08,-118.32 149.08,-110.16 149.08,-110.16 149.08,-106.08 153.16,-102 157.24,-102 157.24,-102 194.92,-102 194.92,-102 199,-102 203.08,-106.08 203.08,-110.16 203.08,-110.16 203.08,-118.32 203.08,-118.32 203.08,-122.4 199,-126.48 194.92,-126.48"/>
+<text text-anchor="middle" x="176.08" y="-108.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#16201a">mmbt</text>
+</g>
+<!-- mmbt&#45;&gt;mmft -->
+<g id="edge7" class="edge">
+<title>mmbt&#45;&gt;mmft</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M203.5,-119.75C212.29,-122.35 221.84,-126.05 229.69,-131.24 252.54,-146.35 272.15,-171.45 283.93,-188.64"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="281.89,-189.38 286.97,-193.2 285.38,-187.04 281.89,-189.38"/>
+</g>
+<!-- mmhm -->
+<g id="node7" class="node">
+<title>mmhm</title>
+<path fill="#ece6f6" stroke="#6a4c9c" stroke-width="1.2" d="M196.78,-92.48C196.78,-92.48 155.38,-92.48 155.38,-92.48 151.3,-92.48 147.22,-88.4 147.22,-84.32 147.22,-84.32 147.22,-76.16 147.22,-76.16 147.22,-72.08 151.3,-68 155.38,-68 155.38,-68 196.78,-68 196.78,-68 200.86,-68 204.94,-72.08 204.94,-76.16 204.94,-76.16 204.94,-84.32 204.94,-84.32 204.94,-88.4 200.86,-92.48 196.78,-92.48"/>
+<text text-anchor="middle" x="176.08" y="-74.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#16201a">mmhm</text>
+</g>
+<!-- mmhm&#45;&gt;mmft -->
+<g id="edge8" class="edge">
+<title>mmhm&#45;&gt;mmft</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M205.41,-85.38C213.85,-87.92 222.7,-91.69 229.69,-97.24 259.87,-121.22 279.41,-163.06 288.9,-187.65"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="286.88,-188.24 290.95,-193.12 290.82,-186.77 286.88,-188.24"/>
+</g>
+<!-- mmsat -->
+<g id="node8" class="node">
+<title>mmsat</title>
+<path fill="#ece6f6" stroke="#6a4c9c" stroke-width="1.2" d="M196.78,-330.48C196.78,-330.48 155.38,-330.48 155.38,-330.48 151.3,-330.48 147.22,-326.4 147.22,-322.32 147.22,-322.32 147.22,-314.16 147.22,-314.16 147.22,-310.08 151.3,-306 155.38,-306 155.38,-306 196.78,-306 196.78,-306 200.86,-306 204.94,-310.08 204.94,-314.16 204.94,-314.16 204.94,-322.32 204.94,-322.32 204.94,-326.4 200.86,-330.48 196.78,-330.48"/>
+<text text-anchor="middle" x="176.08" y="-312.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#16201a">mmsat</text>
+</g>
+<!-- mmsat&#45;&gt;mmft -->
+<g id="edge9" class="edge">
+<title>mmsat&#45;&gt;mmft</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M205.25,-312.89C213.68,-310.34 222.57,-306.63 229.69,-301.24 255.25,-281.9 251.06,-267.32 269.69,-241.24 273.34,-236.14 277.4,-230.71 281.22,-225.72"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="282.85,-227.04 284.85,-221.01 279.52,-224.48 282.85,-227.04"/>
+</g>
+<!-- mmom -->
+<g id="node9" class="node">
+<title>mmom</title>
+<path fill="#ece6f6" stroke="#6a4c9c" stroke-width="1.2" d="M61.94,-211.48C61.94,-211.48 20.54,-211.48 20.54,-211.48 16.46,-211.48 12.38,-207.4 12.38,-203.32 12.38,-203.32 12.38,-195.16 12.38,-195.16 12.38,-191.08 16.46,-187 20.54,-187 20.54,-187 61.94,-187 61.94,-187 66.02,-187 70.1,-191.08 70.1,-195.16 70.1,-195.16 70.1,-203.32 70.1,-203.32 70.1,-207.4 66.02,-211.48 61.94,-211.48"/>
+<text text-anchor="middle" x="41.24" y="-193.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#16201a">mmom</text>
+</g>
+<!-- mmom&#45;&gt;mmat -->
+<g id="edge10" class="edge">
+<title>mmom&#45;&gt;mmat</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M70.58,-211.97C85.83,-218.64 105.03,-226.74 122.47,-233.24 128.68,-235.55 135.36,-237.86 141.82,-239.98"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="140.76,-241.85 147.11,-241.7 142.06,-237.85 140.76,-241.85"/>
+</g>
+<!-- mmom&#45;&gt;mmkt -->
+<g id="edge11" class="edge">
+<title>mmom&#45;&gt;mmkt</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M53.87,-211.73C68.55,-226.82 95.19,-252.06 122.47,-267.24 128.44,-270.56 135.17,-273.36 141.76,-275.65"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="140.88,-277.57 147.24,-277.44 142.18,-273.58 140.88,-277.57"/>
+</g>
+<!-- mmom&#45;&gt;mmhm -->
+<g id="edge12" class="edge">
+<title>mmom&#45;&gt;mmhm</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M48.85,-186.6C60.73,-165.11 87.71,-121.45 122.47,-97.24 127.68,-93.61 133.71,-90.72 139.78,-88.44"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="140.31,-90.47 145.32,-86.55 138.96,-86.5 140.31,-90.47"/>
+</g>
+<!-- gfatk -->
+<g id="node10" class="node">
+<title>gfatk</title>
+<path fill="#ffffff" stroke="#a3aba5" stroke-width="1.2" d="M194.92,-160.48C194.92,-160.48 157.24,-160.48 157.24,-160.48 153.16,-160.48 149.08,-156.4 149.08,-152.32 149.08,-152.32 149.08,-144.16 149.08,-144.16 149.08,-140.08 153.16,-136 157.24,-136 157.24,-136 194.92,-136 194.92,-136 199,-136 203.08,-140.08 203.08,-144.16 203.08,-144.16 203.08,-152.32 203.08,-152.32 203.08,-156.4 199,-160.48 194.92,-160.48"/>
+<text text-anchor="middle" x="176.08" y="-142.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#4a554e">gfatk</text>
+</g>
+<!-- mmom&#45;&gt;gfatk -->
+<g id="edge13" class="edge">
+<title>mmom&#45;&gt;gfatk</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M70.58,-186.51C85.83,-179.84 105.03,-171.74 122.47,-165.24 128.68,-162.93 135.36,-160.62 141.82,-158.5"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="142.06,-160.63 147.11,-156.78 140.76,-156.63 142.06,-160.63"/>
+</g>
+<!-- cdet -->
+<g id="node11" class="node">
+<title>cdet</title>
+<path fill="#ffffff" stroke="#a3aba5" stroke-width="1.2" d="M60.08,-344.48C60.08,-344.48 22.4,-344.48 22.4,-344.48 18.32,-344.48 14.24,-340.4 14.24,-336.32 14.24,-336.32 14.24,-328.16 14.24,-328.16 14.24,-324.08 18.32,-320 22.4,-320 22.4,-320 60.08,-320 60.08,-320 64.16,-320 68.24,-324.08 68.24,-328.16 68.24,-328.16 68.24,-336.32 68.24,-336.32 68.24,-340.4 64.16,-344.48 60.08,-344.48"/>
+<text text-anchor="middle" x="41.24" y="-326.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#4a554e">cdet</text>
+</g>
+<!-- cdet&#45;&gt;mmst -->
+<g id="edge14" class="edge">
+<title>cdet&#45;&gt;mmst</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M68.54,-339.5C106.2,-348.42 176.76,-359.59 229.69,-335.24 255.48,-323.38 274.96,-295.92 285.85,-277.22"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="287.55,-278.48 288.66,-272.22 283.89,-276.42 287.55,-278.48"/>
+</g>
+<!-- cdet&#45;&gt;mmsat -->
+<g id="edge15" class="edge">
+<title>cdet&#45;&gt;mmsat</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M68.48,-329.47C88.86,-327.33 117.33,-324.33 139.71,-321.97"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="139.65,-324.09 145.4,-321.37 139.21,-319.91 139.65,-324.09"/>
+</g>
+<!-- fasta_windows -->
+<g id="node12" class="node">
+<title>fasta_windows</title>
+<path fill="#ffffff" stroke="#a3aba5" stroke-width="1.2" d="M221.53,-24.48C221.53,-24.48 130.63,-24.48 130.63,-24.48 126.55,-24.48 122.47,-20.4 122.47,-16.32 122.47,-16.32 122.47,-8.16 122.47,-8.16 122.47,-4.08 126.55,0 130.63,0 130.63,0 221.53,0 221.53,0 225.61,0 229.69,-4.08 229.69,-8.16 229.69,-8.16 229.69,-16.32 229.69,-16.32 229.69,-20.4 225.61,-24.48 221.53,-24.48"/>
+<text text-anchor="middle" x="176.08" y="-6.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#4a554e">fasta_windows</text>
+</g>
+<!-- fasta_windows&#45;&gt;mmft -->
+<g id="edge16" class="edge">
+<title>fasta_windows&#45;&gt;mmft</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M224.29,-24.89C226.21,-26.2 228.03,-27.65 229.69,-29.24 275.26,-72.91 289.59,-150.86 293.91,-187.36"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="291.81,-187.5 294.55,-193.24 295.99,-187.05 291.81,-187.5"/>
+</g>
+<!-- gff&#45;stats -->
+<g id="node13" class="node">
+<title>gff&#45;stats</title>
+<path fill="#ffffff" stroke="#a3aba5" stroke-width="1.2" d="M201.28,-228.48C201.28,-228.48 150.88,-228.48 150.88,-228.48 146.8,-228.48 142.72,-224.4 142.72,-220.32 142.72,-220.32 142.72,-212.16 142.72,-212.16 142.72,-208.08 146.8,-204 150.88,-204 150.88,-204 201.28,-204 201.28,-204 205.36,-204 209.44,-208.08 209.44,-212.16 209.44,-212.16 209.44,-220.32 209.44,-220.32 209.44,-224.4 205.36,-228.48 201.28,-228.48"/>
+<text text-anchor="middle" x="176.08" y="-210.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#4a554e">gff&#45;stats</text>
+</g>
+<!-- gff&#45;stats&#45;&gt;mmft -->
+<g id="edge17" class="edge">
+<title>gff&#45;stats&#45;&gt;mmft</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M209.8,-213.76C226.1,-212.52 245.77,-211.03 262.17,-209.78"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="261.96,-211.91 267.79,-209.36 261.65,-207.72 261.96,-211.91"/>
+</g>
+<!-- mdax -->
+<g id="node14" class="node">
+<title>mdax</title>
+<path fill="#ffffff" stroke="#a3aba5" stroke-width="1.2" d="M194.92,-194.48C194.92,-194.48 157.24,-194.48 157.24,-194.48 153.16,-194.48 149.08,-190.4 149.08,-186.32 149.08,-186.32 149.08,-178.16 149.08,-178.16 149.08,-174.08 153.16,-170 157.24,-170 157.24,-170 194.92,-170 194.92,-170 199,-170 203.08,-174.08 203.08,-178.16 203.08,-178.16 203.08,-186.32 203.08,-186.32 203.08,-190.4 199,-194.48 194.92,-194.48"/>
+<text text-anchor="middle" x="176.08" y="-176.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#4a554e">mdax</text>
+</g>
+<!-- mdax&#45;&gt;mmft -->
+<g id="edge18" class="edge">
+<title>mdax&#45;&gt;mmft</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M203.4,-187.79C220.76,-191.45 243.63,-196.27 262.27,-200.2"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="261.51,-202.18 267.81,-201.36 262.37,-198.07 261.51,-202.18"/>
+</g>
+<!-- ploidyspec -->
+<g id="node15" class="node">
+<title>ploidyspec</title>
+<path fill="#ffffff" stroke="#a3aba5" stroke-width="1.2" d="M74.31,-296.48C74.31,-296.48 8.16,-296.48 8.16,-296.48 4.08,-296.48 0,-292.4 0,-288.32 0,-288.32 0,-280.16 0,-280.16 0,-276.08 4.08,-272 8.16,-272 8.16,-272 74.31,-272 74.31,-272 78.39,-272 82.47,-276.08 82.47,-280.16 82.47,-280.16 82.47,-288.32 82.47,-288.32 82.47,-292.4 78.39,-296.48 74.31,-296.48"/>
+<text text-anchor="middle" x="41.24" y="-278.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#4a554e">ploidyspec</text>
+</g>
+<!-- ploidyspec&#45;&gt;mmkt -->
+<g id="edge19" class="edge">
+<title>ploidyspec&#45;&gt;mmkt</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M82.81,-284.24C101.64,-284.24 123.75,-284.24 141.61,-284.24"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="141.31,-286.34 147.31,-284.24 141.31,-282.14 141.31,-286.34"/>
+</g>
+<!-- tidk -->
+<g id="node16" class="node">
+<title>tidk</title>
+<path fill="#ffffff" stroke="#a3aba5" stroke-width="1.2" d="M194.92,-58.48C194.92,-58.48 157.24,-58.48 157.24,-58.48 153.16,-58.48 149.08,-54.4 149.08,-50.32 149.08,-50.32 149.08,-42.16 149.08,-42.16 149.08,-38.08 153.16,-34 157.24,-34 157.24,-34 194.92,-34 194.92,-34 199,-34 203.08,-38.08 203.08,-42.16 203.08,-42.16 203.08,-50.32 203.08,-50.32 203.08,-54.4 199,-58.48 194.92,-58.48"/>
+<text text-anchor="middle" x="176.08" y="-40.64" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#4a554e">tidk</text>
+</g>
+<!-- tidk&#45;&gt;mmft -->
+<g id="edge20" class="edge">
+<title>tidk&#45;&gt;mmft</title>
+<path fill="none" stroke="#a3aba5" stroke-width="1.1" d="M203.35,-50.23C212.54,-52.71 222.37,-56.73 229.69,-63.24 267.58,-96.93 285.13,-156.79 291.98,-187.64"/>
+<polygon fill="#a3aba5" stroke="#a3aba5" stroke-width="1.1" points="289.86,-187.76 293.15,-193.2 293.97,-186.9 289.86,-187.76"/>
+</g>
+</g>
+</svg>

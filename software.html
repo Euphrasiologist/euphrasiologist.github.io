@@ -205,15 +205,64 @@
               <p class="eyebrow">Software development</p>
               <h2>Under the hood</h2>
               <p class="lede">
-                What four of our tools actually do, with the commands to run
+                What five of our tools actually do, with the commands to run
                 them.
               </p>
             </div>
           </div>
           <nav class="toc" aria-label="Tools" style="margin: 0 0 8px">
-            <a href="#tidk">tidk</a><a href="#gfatk">gfatk</a
+            <a href="#mm">mm* family</a><a href="#tidk">tidk</a><a href="#gfatk">gfatk</a
             ><a href="#goat">goat-cli</a><a href="#lwphylo">lwPhylo</a>
           </nav>
+          <article class="dev" id="mm">
+            <div class="dev-text">
+              <p class="eyebrow">Rust · 2026</p>
+              <h3>
+                <a href="https://github.com/ARU-life-sciences">The mm* family</a>
+              </h3>
+              <h2>The same answers, several times faster</h2>
+              <p>
+                Nine Rust crates that do the everyday work of samtools,
+                bedtools, FastK, HMMER, Infernal, FastGA and blastn, with the
+                same output byte for byte, several times faster. Each is a
+                command and a library; together they read sequences, alignments
+                and k-mers, align genomes, search profiles, find tandem
+                repeats, and trace DNA between the nucleus and the organelles.
+              </p>
+              <p>
+                All nine are on crates.io. The
+                <a href="/news/2026/mm-family/">news post</a> has the whole
+                family, what each one is checked against, and how fast it is.
+              </p>
+              <pre
+                class="terminal"
+                tabindex="0"
+              ><span class="p">$ </span>cargo install mmft mmst mmbt
+<span class="c"># assembly statistics, as seqkit stats</span>
+<span class="p">$ </span>mmft stats asm.fa.gz
+<span class="c"># samtools flagstat, decoding only the flags</span>
+<span class="p">$ </span>mmst flagstat aln.cram
+<span class="c"># bedtools merge</span>
+<span class="p">$ </span>mmbt merge peaks.sorted.bed -d 100 &gt; merged.bed</pre>
+            </div>
+            <figure class="viz reveal">
+              <div class="plate" style="box-shadow: none; padding: 12px">
+                <img
+                  src="img/mm-family-graph.svg"
+                  alt="Graph of the mm* tools: mm-io at the base, mmft and mmst built on it, the rest of the family built on those, and other lab tools such as tidk and ploidyspec built on the family"
+                  width="581"
+                  height="490"
+                  loading="lazy"
+                  style="display: block; width: 100%; height: auto"
+                />
+              </div>
+              <figcaption>
+                <b>Family</b> Each arrow points from a tool to one it is built
+                on. Dark purple: mm-io, the shared layer. Light purple: the rest
+                of the family. White: other tools of ours that use them.
+              </figcaption>
+            </figure>
+          </article>
           <article class="dev" id="tidk">
             <div class="dev-text">
               <p class="eyebrow">Rust · Bioinformatics 2025</p>
